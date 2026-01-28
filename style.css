@@ -1,0 +1,120 @@
+.card-body { grid-template-columns: 1fr 1fr; }
+.suggestions {
+  width: 260px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+
+.suggestion-item {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.suggestion-item:hover {
+  background: rgba(0,0,0,0.05);
+}
+.card {
+  transform: translateY(10px);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.card.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.forecast { margin-top: 14px; }
+.forecast-title { margin: 0 0 10px; font-size: 14px; opacity: 0.85; }
+
+.forecast-list {
+  display: grid;
+  gap: 8px;
+}
+
+.forecast-row {
+  display: grid;
+  grid-template-columns: 70px 40px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.04);
+}
+
+.forecast-day { font-weight: 700; font-size: 13px; }
+.forecast-temp { font-size: 13px; opacity: 0.9; }
+/* Topbar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.theme-btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+/* Controls layout */
+.controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Responsive */
+@media (max-width: 520px) {
+  body { margin: 18px; }
+  input { width: 100%; }
+  button { width: 100%; margin-left: 0; }
+  .suggestions { width: 100%; }
+  .card { width: 100%; }
+}
+
+/* Dark mode base */
+body.dark {
+  background: #0f1115 !important;
+  color: #eaeaea !important;
+}
+
+body.dark .card,
+body.dark .suggestions,
+body.dark .chip {
+  background: #151924;
+  color: #eaeaea;
+  border-color: rgba(255,255,255,0.10);
+}
+
+body.dark .metric,
+body.dark .forecast-row {
+  background: rgba(255,255,255,0.06);
+}
+
+body.dark .chip:hover,
+body.dark .suggestion-item:hover {
+  background: rgba(255,255,255,0.08);
+}
+
+/* Dark mode button look */
+body.dark button {
+  background: #1f2433;
+  color: #eaeaea;
+  border: 1px solid rgba(255,255,255,0.12);
+}
+
+

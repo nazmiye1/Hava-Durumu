@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hava Durumu Portalı</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Theme */
+    body.warm { background: #fff4e6; color: #1b1b1b; }
+    body.cold { background: #e6f2ff; color: #1b1b1b; }
+    body.mild { background: #f3f3f3; color: #1b1b1b; }
+
+    input { padding: 10px; width: 260px; }
+    button { padding: 10px 14px; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .hidden { display: none; }
+
+    /* Topbar + Controls (responsive için) */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .app-title { margin: 0; font-size: 22px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .suggestions {
+      width: 260px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      margin-top: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .suggestion-item { padding: 10px 12px; cursor: pointer; font-size: 14px; }
+    .suggestion-item:hover { background: rgba(0,0,0,0.05); }
+    .suggestion-item.active { background: rgba(0,0,0,0.08); }
+
+    .card {
+      margin-top: 16px;
+      width: 420px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      background: white;
+
+      /* animasyon */
+      transform: translateY(10px);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .card.show { transform: translateY(0); opacity: 1; }
+
+    .card-header {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .icon { font-size: 34px; }
+    .title { margin: 0; font-size: 20px; }
+    .status { margin: 4px 0 0; opacity: 0.75; }
+
+    .card-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .metric { border-radius: 12px; padding: 10px; background: rgba(0,0,0,0.04); }
+    .label { display: block; font-size: 12px; opacity: 0.7; }
+    .value { display: block; font-size: 16px; font-weight: 700; margin-top: 6px; }
+
+    /* Forecast */
+    .forecast { margin-top: 14px; }
+    .forecast-title { margin: 0 0 10px; font-size: 14px; opacity: 0.85; }
+    .forecast-list { display: grid; gap: 8px; }
+    .forecast-row {
+      display: grid;
+      grid-template-columns: 70px 40px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.04);
+    }
+    .forecast-day { font-weight: 700; font-size: 13px; }
+    .forecast-temp { font-size: 13px; opacity: 0.9; }
+
+    /* History */
+    .history { margin-top: 18px; }
+    .history h3 { margin: 0 0 10px; font-size: 14px; opacity: 0.85; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid rgba(0,0,0,0.15);
+      background: white;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .chip:hover { background: rgba(0,0,0,0.05); }
+
+    /* Card status colors */
+    .ok { border-left: 6px solid green; }
+    .bad { border-left: 6px solid red; }
+    .loading { border-left: 6px solid black; opacity: 0.9; }
+
+    /* Responsive */
+    @media (max-width: 520px) {
+      body { margin: 18px; }
+      input, .suggestions, .card { width: 100%; }
+      button { width: 100%; }
+    }
+
+    /* Dark mode */
+    body.dark { background: #0f1115 !important; color: #eaeaea !important; }
+    body.dark .card, body.dark .suggestions, body.dark .chip { background: #151924; color: #eaeaea; border-color: rgba(255,255,255,0.10); }
+    body.dark .metric, body.dark .forecast-row { background: rgba(255,255,255,0.06); }
+    body.dark .chip:hover, body.dark .suggestion-item:hover { background: rgba(255,255,255,0.08); }
+    body.dark button { background: #1f2433; color: #eaeaea; border: 1px solid rgba(255,255,255,0.12); }
+  </style>
+</head>
+
+<body class="mild">
+  <div class="topbar">
+    <h1 class="app-title">Hava Durumu Portalı</h1>
+    <button id="themeBtn" type="button">🌙 Dark</button>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="cityInput" placeholder="Şehir adı giriniz" />
+    <button id="searchBtn" type="button">Şehir Sorgula</button>
+    <button id="gpsBtn" type="button">Konumumu Kullan</button>
+  </div>
+
+  <div id="suggestions" class="suggestions hidden"></div>
+
+  <div id="weatherCard" class="card hidden">
+    <div class="card-header">
+      <span id="icon" class="icon">🌍</span>
+      <div>
+        <h2 id="cityTitle" class="title">Şehir</h2>
+        <p id="statusText" class="status">Durum</p>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="metric">
+        <span class="label">Sıcaklık</span>
+        <span id="tempText" class="value">-</span>
+      </div>
+
+      <div class="metric">
+        <span class="label">Hissedilen</span>
+        <span id="feelsText" class="value">-</span>
+      </div>
+
+      <div class="metric">
+        <span class="label">Nem</span>
+        <span id="humidityText" class="value">-</span>
+      </div>
+
+      <div class="metric">
+        <span class="label">Rüzgar</span>
+        <span id="windText" class="value">-</span>
+      </div>
+
+      <div class="metric">
+        <span class="label">Kod</span>
+        <span id="codeText" class="value">-</span>
+      </div>
+    </div>
+
+    <!-- ✅ Forecast: card-body’den sonra -->
+    <div id="forecastBox" class="forecast hidden">
+      <h3 class="forecast-title">7 Günlük Tahmin</h3>
+      <div id="forecastList" class="forecast-list"></div>
+    </div>
+  </div>
+
+  <div class="history hidden" id="historyBox">
+    <h3>Son aranan şehirler</h3>
+    <div id="historyList" class="chips"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
